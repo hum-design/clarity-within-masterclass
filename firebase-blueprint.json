@@ -1,0 +1,109 @@
+{
+  "entities": {
+    "Registration": {
+      "title": "Registration",
+      "description": "A women-only attendee registration for the Clarity Within free live masterclass.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Attendee full name.",
+          "minLength": 2,
+          "maxLength": 100,
+          "pattern": "^[^<>\\r\\n\\t]{2,100}$"
+        },
+        "whatsapp": {
+          "type": "string",
+          "description": "Attendee WhatsApp phone number (digits with optional leading +).",
+          "minLength": 10,
+          "maxLength": 20,
+          "pattern": "^\\+?[0-9]{10,18}$"
+        },
+        "email": {
+          "type": "string",
+          "description": "Optional attendee email address (empty string when omitted).",
+          "maxLength": 160,
+          "pattern": "^(|[^\\s@]+@[^\\s@]+\\.[^\\s@]+)$"
+        },
+        "focus": {
+          "type": "string",
+          "description": "Selected clarity focus area for the masterclass.",
+          "maxLength": 80,
+          "enum": [
+            "",
+            "Following through on my goals",
+            "Overthinking decisions",
+            "Understanding my priorities",
+            "Goals I keep postponing",
+            "Starting the new year with awareness",
+            "Something else"
+          ]
+        },
+        "womenOnlyConfirmed": {
+          "type": "boolean",
+          "description": "Attendee confirmation that she is a woman and understands the women-only safe space."
+        },
+        "contactConsent": {
+          "type": "boolean",
+          "description": "Attendee consent to be contacted about the masterclass, goodies, and optional 1:1 conversation."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server-assigned Firestore timestamp when the seat was reserved."
+        }
+      },
+      "required": [
+        "name",
+        "whatsapp",
+        "email",
+        "focus",
+        "womenOnlyConfirmed",
+        "contactConsent",
+        "createdAt"
+      ]
+    },
+    "NewsletterSubscriber": {
+      "title": "NewsletterSubscriber",
+      "description": "An email subscription for reflections and future session updates from The Divine Direction™.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "description": "Subscriber email address.",
+          "minLength": 5,
+          "maxLength": 160,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"
+        },
+        "subscribed": {
+          "type": "boolean",
+          "description": "Explicit opt-in flag confirming newsletter subscription."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server-assigned Firestore timestamp when the email subscribed."
+        }
+      },
+      "required": [
+        "email",
+        "subscribed",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/registrations/{registrationId}": {
+      "schema": {
+        "$ref": "#/entities/Registration"
+      },
+      "description": "Masterclass seat registrations. Publicly creatable with strict schema and server-timestamp validation; readable, listable, and deletable exclusively by the verified host admin (humaira.b.co@gmail.com)."
+    },
+    "/newsletter/{subscriberId}": {
+      "schema": {
+        "$ref": "#/entities/NewsletterSubscriber"
+      },
+      "description": "Newsletter email signups. Publicly creatable with strict email and server-timestamp validation; readable, listable, and deletable exclusively by the verified host admin (humaira.b.co@gmail.com)."
+    }
+  }
+}

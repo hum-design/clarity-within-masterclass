@@ -1,0 +1,6 @@
+{
+  "name": "TDD-Clarity Within Masterclass",
+  "description": "Free 60-minute live women-only masterclass on self-awareness and conscious choices with Humaira Baig — The Divine Direction™.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

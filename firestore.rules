@@ -1,0 +1,118 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Reusable hardened primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn()
+        && request.auth.token.email == 'humaira.b.co@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+
+    function isValidRegistration(data) {
+      return data.keys().hasAll([
+          'name',
+          'whatsapp',
+          'email',
+          'focus',
+          'womenOnlyConfirmed',
+          'contactConsent',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'name',
+          'whatsapp',
+          'email',
+          'focus',
+          'womenOnlyConfirmed',
+          'contactConsent',
+          'createdAt'
+        ])
+        && data.name is string
+        && data.name.size() >= 2
+        && data.name.size() <= 100
+        && data.name.matches('^[^<>\\r\\n\\t]{2,100}$')
+        && data.whatsapp is string
+        && data.whatsapp.size() >= 10
+        && data.whatsapp.size() <= 20
+        && data.whatsapp.matches('^\\+?[0-9]{10,18}$')
+        && data.email is string
+        && data.email.size() <= 160
+        && (data.email == '' || data.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$'))
+        && data.focus is string
+        && data.focus.size() <= 80
+        && data.focus in [
+          '',
+          'Following through on my goals',
+          'Overthinking decisions',
+          'Understanding my priorities',
+          'Goals I keep postponing',
+          'Starting the new year with awareness',
+          'Something else'
+        ]
+        && data.womenOnlyConfirmed is bool
+        && data.womenOnlyConfirmed == true
+        && data.contactConsent is bool
+        && data.contactConsent == true
+        && data.createdAt is timestamp;
+    }
+
+    function isValidNewsletterSubscriber(data) {
+      return data.keys().hasAll([
+          'email',
+          'subscribed',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'email',
+          'subscribed',
+          'createdAt'
+        ])
+        && data.email is string
+        && data.email.size() >= 5
+        && data.email.size() <= 160
+        && data.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$')
+        && data.subscribed is bool
+        && data.subscribed == true
+        && data.createdAt is timestamp;
+    }
+
+    // Masterclass registrations (PII isolated exclusively to verified host admin)
+    match /registrations/{registrationId} {
+      allow get: if isAdmin() && isValidId(registrationId);
+      allow list: if isAdmin() && resource.data.womenOnlyConfirmed == true;
+      allow create: if isValidId(registrationId)
+        && isValidRegistration(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(registrationId);
+    }
+
+    // Newsletter email signups (PII isolated exclusively to verified host admin)
+    match /newsletter/{subscriberId} {
+      allow get: if isAdmin() && isValidId(subscriberId);
+      allow list: if isAdmin() && resource.data.subscribed == true;
+      allow create: if isValidId(subscriberId)
+        && isValidNewsletterSubscriber(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(subscriberId);
+    }
+  }
+}
