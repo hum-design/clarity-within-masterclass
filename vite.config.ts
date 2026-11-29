@@ -26,6 +26,21 @@ export default defineConfig(() => {
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
           }
+          // Keep a ready-to-serve GitHub Pages static build in /docs
+          if (fs.existsSync(distDir)) {
+            const indexFile = path.resolve(distDir, 'index.html');
+            const notFoundFile = path.resolve(distDir, '404.html');
+            const noJekyllFile = path.resolve(distDir, '.nojekyll');
+            if (fs.existsSync(indexFile)) {
+              fs.copyFileSync(indexFile, notFoundFile);
+            }
+            if (!fs.existsSync(noJekyllFile)) {
+              fs.writeFileSync(noJekyllFile, '');
+            }
+            const docsDir = path.resolve(__dirname, 'docs');
+            fs.rmSync(docsDir, {recursive: true, force: true});
+            fs.cpSync(distDir, docsDir, {recursive: true, force: true});
+          }
         },
       },
     ],
