@@ -8,12 +8,14 @@ export const MASTERCLASS_CONFIG = {
   scheduleNote: 'Get details on WhatsApp',
 } as const;
 
+const ASSET_BASE = `${import.meta.env.BASE_URL}assets/aistudio`;
+
 export const ASSETS = {
-  logo: '/assets/aistudio/logo_76023b13.png',
-  hostPortrait: '/assets/aistudio/humaira_3e12ec9e.jpg',
-  video: '/assets/aistudio/gist_31796896.mp4',
-  videoPoster: '/assets/aistudio/poster_ead4dde4.jpg',
-  ogImage: '/assets/aistudio/og-image_b1775b0a.jpg',
+  logo: `${ASSET_BASE}/logo_76023b13.png`,
+  hostPortrait: `${ASSET_BASE}/humaira_3e12ec9e.jpg`,
+  video: `${ASSET_BASE}/gist_31796896.mp4`,
+  videoPoster: `${ASSET_BASE}/poster_ead4dde4.jpg`,
+  ogImage: `${ASSET_BASE}/og-image_b1775b0a.jpg`,
 } as const;
 
 // Synchronized verbatim with firebase-blueprint.json & firestore.rules
