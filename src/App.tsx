@@ -57,48 +57,6 @@ function sanitizeWhatsapp(raw: string): string {
   return `${hasLeadingPlus ? '+' : ''}${digits}`;
 }
 
-function pad2(n: number): string {
-  return String(n).padStart(2, '0');
-}
-
-function formatCountdown(ms: number) {
-  if (ms <= 0) return null;
-  const totalSeconds = Math.floor(ms / 1000);
-  return {
-    days: pad2(Math.floor(totalSeconds / 86400)),
-    hours: pad2(Math.floor((totalSeconds % 86400) / 3600)),
-    mins: pad2(Math.floor((totalSeconds % 3600) / 60)),
-    secs: pad2(totalSeconds % 60),
-  };
-}
-
-function downloadIcsFile() {
-  const ics = [
-    'BEGIN:VCALENDAR',
-    'VERSION:2.0',
-    'PRODID:-//The Divine Direction//Clarity Within Masterclass//EN',
-    'BEGIN:VEVENT',
-    'UID:clarity-within-20261129@thedivinedirection',
-    'DTSTAMP:20261127T000000Z',
-    'DTSTART:20261129T133000Z',
-    'DTEND:20261129T143000Z',
-    'SUMMARY:CLARITY WITHIN – Free Masterclass with Humaira Baig',
-    'DESCRIPTION:Live online women-only masterclass with Humaira Baig (The Divine Direction™). Joining details will be shared after registration.',
-    'END:VEVENT',
-    'END:VCALENDAR',
-  ].join('\r\n');
-
-  const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = 'clarity-within-masterclass.ics';
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  URL.revokeObjectURL(url);
-}
-
 interface FaqItemProps {
   question: string;
   answer: string;
@@ -349,9 +307,6 @@ function RecentSignupToast({
 
 export default function App() {
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
-  const [countdown, setCountdown] = useState(() =>
-    formatCountdown(MASTERCLASS_CONFIG.startUtcMs - Date.now()),
-  );
   const [activeTab, setActiveTab] = useState<TabKey>('class');
   const [showSticky, setShowSticky] = useState(false);
   const [showConfetti, setShowConfetti] = useState(false);
@@ -464,14 +419,6 @@ export default function App() {
       setPrefersReducedMotion(e.matches);
     mq.addEventListener('change', onChange);
     return () => mq.removeEventListener('change', onChange);
-  }, []);
-
-  // Countdown ticker
-  useEffect(() => {
-    const timer = window.setInterval(() => {
-      setCountdown(formatCountdown(MASTERCLASS_CONFIG.startUtcMs - Date.now()));
-    }, 1000);
-    return () => window.clearInterval(timer);
   }, []);
 
   // Scroll reveal observer
@@ -828,7 +775,7 @@ export default function App() {
   const whatsappConfirmHref = useMemo(() => {
     if (!registration || !whatsappDigits) return '';
     const msg =
-      `Hi, I want to register for the free CLARITY WITHIN masterclass (Sun 29 Nov, 7 PM IST).\n` +
+      `Hi, I want to register for the free CLARITY WITHIN masterclass (please share the upcoming date, time & joining details).\n` +
       `Name: ${registration.name}\n` +
       `WhatsApp: ${registration.wa}` +
       (registration.email ? `\nEmail: ${registration.email}` : '') +
@@ -838,18 +785,10 @@ export default function App() {
     return `https://wa.me/${whatsappDigits}?text=${encodeURIComponent(msg)}`;
   }, [registration, whatsappDigits]);
 
-  const googleCalHref =
-    'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' +
-    encodeURIComponent('CLARITY WITHIN – Free Masterclass with Humaira Baig') +
-    '&dates=20261129T133000Z/20261129T143000Z&details=' +
-    encodeURIComponent(
-      'Live online masterclass. Joining details will be shared after registration.',
-    );
-
-  const hasStepsBeforeCal = Boolean(
+  const hasWhatsappSteps = Boolean(
     whatsappDigits || MASTERCLASS_CONFIG.communityLink,
   );
-  const calendarStepNum =
+  const watchStepNum =
     (whatsappDigits ? 1 : 0) + (MASTERCLASS_CONFIG.communityLink ? 1 : 0) + 1;
 
   return (
@@ -951,19 +890,19 @@ export default function App() {
                 <br />
                 <br />
                 What if, before trying to change everything, you took time to
-                understand yourself? Join <b>Humaira Baig</b> for a guided
+                understand yourself? Join <b>Humaira</b> for a guided
                 introduction to self-awareness and more conscious everyday
                 choices.
               </p>
 
               <div className="facts">
                 <div className="fact">
-                  <span>Date</span>
-                  <b>Sunday, 29 November 2026</b>
+                  <span>Date &amp; Time</span>
+                  <b>Get details on WhatsApp</b>
                 </div>
                 <div className="fact">
-                  <span>Time</span>
-                  <b>7:00 PM – 8:00 PM IST</b>
+                  <span>Duration</span>
+                  <b>60 minutes</b>
                 </div>
                 <div className="fact">
                   <span>Format</span>
@@ -991,30 +930,6 @@ export default function App() {
               >
                 REGISTER FOR FREE
               </a>
-
-              <div className="cd-label">
-                {countdown ? 'Starts in' : 'The masterclass has started'}
-              </div>
-              {countdown && (
-                <div className="count" aria-live="off">
-                  <div className="cd">
-                    <b>{countdown.days}</b>
-                    <span>Days</span>
-                  </div>
-                  <div className="cd">
-                    <b>{countdown.hours}</b>
-                    <span>Hours</span>
-                  </div>
-                  <div className="cd">
-                    <b>{countdown.mins}</b>
-                    <span>Mins</span>
-                  </div>
-                  <div className="cd">
-                    <b>{countdown.secs}</b>
-                    <span>Secs</span>
-                  </div>
-                </div>
-              )}
             </div>
 
             <div className="card" id="register" ref={registerCardRef}>
@@ -1151,13 +1066,13 @@ export default function App() {
               ) : (
                 <div className="ok">
                   <span className="tag">
-                    {hasStepsBeforeCal ? 'Almost done' : 'Seat reserved'}
+                    {hasWhatsappSteps ? 'Almost done' : 'Seat reserved'}
                   </span>
                   <h2>{registration.firstName}, you&apos;re in!</h2>
                   <p className="sub">
-                    {hasStepsBeforeCal
-                      ? 'Finish these quick steps so nothing slips.'
-                      : 'Save the date so you do not miss the live session.'}
+                    {hasWhatsappSteps
+                      ? 'Finish these quick steps so you get the date, time & joining link on WhatsApp.'
+                      : 'Watch your WhatsApp for the upcoming date, time and joining link.'}
                   </p>
                   <ol className="steps">
                     {whatsappDigits && (
@@ -1168,7 +1083,7 @@ export default function App() {
                           <br />
                           <span className="sub">
                             This sends your details to Humaira&apos;s team so
-                            they can share the joining link.
+                            they can share the date, time &amp; joining link.
                           </span>
                           <br />
                           <a
@@ -1190,7 +1105,8 @@ export default function App() {
                           <b>Join the free community.</b>
                           <br />
                           <span className="sub">
-                            Get your goodies and reminders there.
+                            Get the session date, time, reminders and your free
+                            goodies there.
                           </span>
                           <br />
                           <a
@@ -1206,36 +1122,21 @@ export default function App() {
                     )}
 
                     <li>
-                      <i>{calendarStepNum}</i>
+                      <i>{watchStepNum}</i>
                       <div>
-                        <b>Add it to your calendar.</b>
+                        <b>Get date &amp; time details on WhatsApp.</b>
                         <br />
                         <span className="sub">
-                          Sunday, 29 November 2026 · 7:00 PM – 8:00 PM IST
+                          We will share the upcoming session date, time and
+                          joining link with you on WhatsApp.
                         </span>
-                        <br />
-                        <a
-                          className="btn alt"
-                          href={googleCalHref}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          Add to Google Calendar
-                        </a>
-                        <button
-                          type="button"
-                          className="btn alt"
-                          onClick={downloadIcsFile}
-                        >
-                          Download calendar invite (.ics)
-                        </button>
                       </div>
                     </li>
                   </ol>
                   <p className="fine">
                     {whatsappDigits
                       ? 'Your seat is confirmed once you send the WhatsApp message.'
-                      : `Registered for ${registration.maskedWa}. Joining details will be shared with you soon.`}
+                      : `Registered for ${registration.maskedWa}. Date, time and joining details will be shared on WhatsApp.`}
                   </p>
                   <p className="fine" style={{ marginTop: 14 }}>
                     <button
@@ -1496,8 +1397,8 @@ export default function App() {
                     approach. Listen, reflect and take notes at your own pace.
                   </p>
                   <ul className="pl">
-                    <li>Live online with Humaira Baig</li>
-                    <li>Sunday, 29 November 2026, 7:00 PM – 8:00 PM IST</li>
+                    <li>Live online with Humaira</li>
+                    <li>Date &amp; time: Get details on WhatsApp</li>
                     <li>No need to share anything private</li>
                   </ul>
                 </>
@@ -1667,12 +1568,12 @@ export default function App() {
             <div className="pic rv">
               <img
                 src={ASSETS.hostPortrait}
-                alt="Illustrated portrait of Humaira Baig"
+                alt="Illustrated portrait of Humaira"
               />
             </div>
             <div className="rv">
               <div className="eyebrow">Meet your host</div>
-              <h2>Humaira Baig</h2>
+              <h2>Humaira</h2>
               <div className="role">
                 Founder, The Divine Direction™ | Living in Purpose
               </div>
@@ -1781,13 +1682,14 @@ export default function App() {
               time to invest in yourself, in the right way.
             </p>
             <p className="meta">
-              Sunday, 29 November 2026 · 7:00 PM – 8:00 PM IST
+              Date &amp; Time · Get details on WhatsApp
             </p>
             <a className="btn pulse" href="#register" onClick={scrollToRegister}>
               REGISTER FOR FREE
             </a>
             <p>
-              Complete the registration form to receive the joining details.
+              Complete the registration form to receive the date, time and
+              joining details on WhatsApp.
             </p>
           </div>
         </section>
@@ -1800,7 +1702,7 @@ export default function App() {
                 <h2>Gentle clarity notes, straight to your inbox</h2>
                 <p>
                   Receive occasional reflections, self-awareness prompts, and
-                  early invites to future women-only sessions from Humaira Baig.
+                  early invites to future women-only sessions from Humaira.
                   No spam, unsubscribe anytime.
                 </p>
               </div>
@@ -1899,7 +1801,7 @@ export default function App() {
 
       <div className={`sticky ${showSticky ? 'show' : ''}`}>
         <div>
-          <b>Clarity Within · Free</b>Sun 29 Nov, 7 PM IST
+          <b>Clarity Within · Free</b>Get details on WhatsApp
         </div>
         <a className="btn" href="#register" onClick={scrollToRegister}>
           Register free

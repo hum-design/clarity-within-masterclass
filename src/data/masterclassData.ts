@@ -1,11 +1,11 @@
 export const MASTERCLASS_CONFIG = {
   brandName: 'The Divine Direction™',
   brandTagline: 'Living in Purpose',
-  hostName: 'Humaira Baig',
+  hostName: 'Humaira',
   hostEmail: 'humaira.b.co@gmail.com',
   whatsappNumber: '',
   communityLink: 'https://chat.whatsapp.com/EoIl7h1POya3osShQpK0Jh',
-  startUtcMs: Date.UTC(2026, 10, 29, 13, 30, 0),
+  scheduleNote: 'Get details on WhatsApp',
 } as const;
 
 export const ASSETS = {
